@@ -1,0 +1,6 @@
+/* Brand font: Poppins (SIL Open Font License). Files live in assets/fonts/poppins/.
+   Loaded from the project, so the page looks the same on every machine. */
+@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/poppins/poppins-v8-latin-regular.woff2') format('woff2')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:500;font-display:swap;src:url('../fonts/poppins/poppins-v8-latin-500.woff2') format('woff2')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url('../fonts/poppins/poppins-v8-latin-600.woff2') format('woff2')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/poppins/poppins-v8-latin-700.woff2') format('woff2')}

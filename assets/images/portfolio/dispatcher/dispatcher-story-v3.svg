@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="t d">
+<title id="t">A dispatcher's juggling act</title>
+<desc id="d">A dispatcher at three screens juggles a work order, a technician, a clock and an urgent change while the phone rings, the radio calls and the board keeps shifting.</desc>
+<style>
+  .l{fill:none;stroke:#1f1f25;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .p{fill:#f8f9fc;stroke:#1f1f25;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .f{fill:none;stroke:#1f1f25;stroke-width:1.2;stroke-linecap:round;opacity:.55}
+  .k{fill:none;stroke:#f9004d;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .tint{fill:#ffd3df;stroke:#1f1f25;stroke-width:2;stroke-linejoin:round}
+  text{font-family:Poppins,Helvetica,Arial,sans-serif;fill:#1f1f25;font-size:13px}
+
+  .juggle,.sheet,.alert,.waves,.route{opacity:0;animation-duration:10s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(0.23,1,0.32,1)}
+  .j1{animation-name:j1}
+  @keyframes j1{0%,14%{opacity:0;transform:translateY(10px)}18%,93%{opacity:1;transform:translateY(0)}98%,100%{opacity:0;transform:translateY(10px)}}
+  .w1{animation:w1 10s linear infinite}
+  @keyframes w1{0%,17%{stroke-dashoffset:1;opacity:0}18%{opacity:1}23%,93%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+  .u1{animation:u1 10s linear infinite}
+  @keyframes u1{0%,22%{stroke-dashoffset:8;opacity:0}23%{opacity:1}31%{stroke-dashoffset:-100;opacity:1}32%,66%{stroke-dashoffset:-100;opacity:0}67%{stroke-dashoffset:8;opacity:0}68%{opacity:1}76%{stroke-dashoffset:-100;opacity:1}77%,100%{stroke-dashoffset:-100;opacity:0}}
+  .j2{animation-name:j2}
+  @keyframes j2{0%,26%{opacity:0;transform:translateY(10px)}30%,93%{opacity:1;transform:translateY(0)}98%,100%{opacity:0;transform:translateY(10px)}}
+  .w2{animation:w2 10s linear infinite}
+  @keyframes w2{0%,29%{stroke-dashoffset:1;opacity:0}30%{opacity:1}35%,93%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+  .u2{animation:u2 10s linear infinite}
+  @keyframes u2{0%,34%{stroke-dashoffset:8;opacity:0}35%{opacity:1}43%{stroke-dashoffset:-100;opacity:1}44%,66%{stroke-dashoffset:-100;opacity:0}67%{stroke-dashoffset:8;opacity:0}68%{opacity:1}76%{stroke-dashoffset:-100;opacity:1}77%,100%{stroke-dashoffset:-100;opacity:0}}
+  .j3{animation-name:j3}
+  @keyframes j3{0%,38%{opacity:0;transform:translateY(10px)}42%,93%{opacity:1;transform:translateY(0)}98%,100%{opacity:0;transform:translateY(10px)}}
+  .w3{animation:w3 10s linear infinite}
+  @keyframes w3{0%,41%{stroke-dashoffset:1;opacity:0}42%{opacity:1}47%,93%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+  .u3{animation:u3 10s linear infinite}
+  @keyframes u3{0%,46%{stroke-dashoffset:8;opacity:0}47%{opacity:1}55%{stroke-dashoffset:-100;opacity:1}56%,66%{stroke-dashoffset:-100;opacity:0}67%{stroke-dashoffset:8;opacity:0}68%{opacity:1}76%{stroke-dashoffset:-100;opacity:1}77%,100%{stroke-dashoffset:-100;opacity:0}}
+  .j4{animation-name:j4}
+  @keyframes j4{0%,50%{opacity:0;transform:translateY(10px)}54%,93%{opacity:1;transform:translateY(0)}98%,100%{opacity:0;transform:translateY(10px)}}
+  .w4{animation:w4 10s linear infinite}
+  @keyframes w4{0%,53%{stroke-dashoffset:1;opacity:0}54%{opacity:1}59%,93%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+  .u4{animation:u4 10s linear infinite}
+  @keyframes u4{0%,58%{stroke-dashoffset:8;opacity:0}59%{opacity:1}67%{stroke-dashoffset:-100;opacity:1}68%,66%{stroke-dashoffset:-100;opacity:0}67%{stroke-dashoffset:8;opacity:0}68%{opacity:1}76%{stroke-dashoffset:-100;opacity:1}77%,100%{stroke-dashoffset:-100;opacity:0}}
+  .wire{stroke-dasharray:1;opacity:1}
+  .pulse{stroke-width:3.5;stroke-dasharray:6 200;stroke-dashoffset:8;opacity:0}
+  .route{animation-name:fade}
+  @keyframes fade{0%,6%{opacity:0;transform:}10%,93%{opacity:1;transform:}98%,100%{opacity:0;transform:}}
+  .alert{transform-origin:706px 62px;animation-name:alert}
+  @keyframes alert{0%,52%{opacity:0;transform: scale(.92)}56%,93%{opacity:1;transform: scale(1)}98%,100%{opacity:0;transform: scale(.92)}}
+  .sheet{animation-name:sheet}
+  @keyframes sheet{0%,64%{opacity:0;transform: translateY(-18px)}68%,93%{opacity:1;transform: translateY(0)}98%,100%{opacity:0;transform: translateY(-18px)}}
+  .waves{animation-name:calls}
+  @keyframes calls{0%,58%{opacity:0;transform:}62%,93%{opacity:1;transform:}98%,100%{opacity:0;transform:}}
+  .radio{animation-name:radio}
+  @keyframes radio{0%,68%{opacity:0;transform:}72%,93%{opacity:1;transform:}98%,100%{opacity:0;transform:}}
+  .move{animation:move 10s cubic-bezier(0.77,0,0.175,1) infinite}
+  @keyframes move{0%,54%{transform:translate(0,0)}60%,93%{transform:translate(196px,0)}100%{transform:translate(0,0)}}
+  .ring{transform-origin:690px 440px;animation:ring 10s ease-in-out infinite}
+  @keyframes ring{0%,58%,70%,100%{transform:rotate(0)}60%,64%,68%{transform:rotate(-6deg)}62%,66%{transform:rotate(6deg)}}
+  .head{transform-origin:480px 330px;animation:look 10s cubic-bezier(0.77,0,0.175,1) infinite}
+  @keyframes look{0%,14%{transform:rotate(0)}20%,36%{transform:rotate(-7deg)}42%,56%{transform:rotate(7deg)}62%,74%{transform:rotate(-7deg)}80%,100%{transform:rotate(0)}}
+  .l,.p,.tint{stroke:#2e2c4a;stroke-width:1.6}
+  .p{fill:#fff}
+  .tint{fill:#ffc9d8}
+  .f{stroke:#2e2c4a;opacity:.4}
+  .d{stroke:none}
+  /* solid style: shapes are filled, not outlined */
+  .p,.tint{stroke:none}
+  .l{stroke:#9a97b5}
+  .tint{fill:#f78fab}
+  .f{stroke:#8e8bab;opacity:.35}
+  .screen{fill:#fff;stroke:#34324f;stroke-width:9;stroke-linejoin:round}
+  .stand{stroke:#34324f;stroke-width:8}
+  .leg{stroke:#d9b49a;stroke-width:10}
+  .base{stroke:#55526f;stroke-width:6}
+  .card{fill:#fff;stroke:#e3e1ee;stroke-width:1.5}
+  .juggle .l,.juggle .k{stroke:#fff;stroke-width:2.6}
+  .juggle text{font-weight:600}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important}
+    .juggle,.sheet,.alert,.waves,.route{opacity:1}
+    .pulse{display:none}
+  }
+</style>
+<rect width="960" height="600" rx="12" fill="#f8f9fc"/>
+
+<circle class="d" cx="480" cy="330" r="230" fill="#efe9ff" /><rect class="d" x="0" y="528" width="960" height="72" rx="0" fill="#efeef6" /><ellipse class="d" cx="480" cy="584" rx="120" ry="12" fill="#dddbea" /><circle class="d" cx="86" cy="190" r="30" fill="#fff" style="stroke:#e3e1ee;stroke-width:3"/><path class="l" d="M86 172V190L99 197"/><rect class="d" x="850" y="150" width="76" height="88" rx="6" fill="#fff" style="stroke:#e3e1ee;stroke-width:3"/><rect class="d" x="860" y="162" width="26" height="20" rx="3" fill="#ffeaa7" /><rect class="d" x="892" y="166" width="24" height="20" rx="3" fill="#d9ccff" /><rect class="d" x="866" y="192" width="24" height="20" rx="3" fill="#ffd9c2" /><rect class="d" x="896" y="196" width="22" height="20" rx="3" fill="#cfe8ee" />
+<!-- dispatch board -->
+<path class="card" d="M170 26Q480 22 790 26Q796 60 790 98Q480 102 170 98Q164 60 170 26Z"/>
+<text x="188" y="46">Dispatch board</text>
+<path class="f" d="M188 56H772M300 34V90M420 34V90M540 34V90M660 34V90"/>
+<rect class="p" x="194" y="66" width="34" height="22" rx="3"/><rect class="p" x="238" y="66" width="34" height="22" rx="3"/>
+<rect class="p" x="432" y="62" width="52" height="24" rx="3"/><rect class="p" x="672" y="66" width="72" height="22" rx="3"/>
+<rect class="d" x="194" y="66" width="34" height="22" rx="3" fill="#d9ccff" /><rect class="d" x="238" y="66" width="34" height="22" rx="3" fill="#cfe8ee" /><rect class="d" x="432" y="62" width="52" height="24" rx="3" fill="#ffd9c2" /><rect class="d" x="672" y="66" width="72" height="22" rx="3" fill="#d9ccff" /><rect class="d" x="556" y="66" width="30" height="22" rx="3" fill="#ffeaa7" /><rect class="d" x="596" y="66" width="34" height="22" rx="3" fill="#cfe8ee" />
+<g class="move"><rect class="tint" x="316" y="62" width="56" height="24" rx="3"/><path class="f" d="M324 74H362"/></g>
+<g class="alert"><circle class="tint" cx="706" cy="62" r="17"/><path class="k" d="M706 53V64M706 71v.5"/></g>
+
+<!-- left screen: map -->
+<path class="screen" d="M96 272Q200 268 304 272Q308 328 304 384Q200 388 96 384Q92 328 96 272Z"/>
+<rect class="d" x="110" y="282" width="60" height="22" rx="8" fill="#e3f1dd" /><rect class="d" x="214" y="350" width="74" height="24" rx="8" fill="#e3f1dd" /><path class="d" d="M160 273C150 310 196 330 176 383H204C222 340 178 310 188 272Z" fill="#cfe4f2"/><path class="f" d="M110 306Q160 296 196 312T292 300M140 282Q150 330 132 374M240 282Q224 330 250 374M110 350Q200 340 292 356"/>
+<path class="k route" d="M130 366Q150 330 184 338T226 306Q246 292 272 296"/>
+<path class="p" style="fill:#e8305f" d="M272 298c-12-14-8-26 0-26s12 12 0 26Z"/>
+<circle class="d" cx="152" cy="340" r="6" fill="#4f52bd" /><circle class="d" cx="226" cy="306" r="6" fill="#4f52bd" /><circle class="d" cx="240" cy="360" r="6" fill="#e8a23d" />
+<path class="l stand" d="M186 387L180 414M214 387L220 414M160 416Q200 412 240 416"/>
+
+<!-- middle screen: status -->
+<path class="screen" d="M366 262Q480 258 594 262Q598 322 594 382Q480 386 366 382Q362 322 366 262Z"/>
+<path class="l" d="M386 318l14-12 12 16 14-30 12 22 16-8"/>
+<circle cx="404" cy="352" r="16" fill="#d9ccff"/><path d="M404 352V336A16 16 0 0 1 417 361Z" fill="#6f6bc9"/>
+<path class="f" d="M520 288H576M520 306H566M520 324H576M520 342H556M520 360H572"/>
+
+<rect class="d" x="374" y="268" width="212" height="12" rx="3" fill="#d9ccff" /><circle class="d" cx="382" cy="274" r="2.5" fill="#f9004d" /><circle class="d" cx="390" cy="274" r="2.5" fill="#e8a23d" /><circle class="d" cx="398" cy="274" r="2.5" fill="#3f9d5a" /><rect class="d" x="520" y="296" width="54" height="6" rx="3" fill="#cfe8ee" /><rect class="d" x="520" y="314" width="40" height="6" rx="3" fill="#ffd9c2" /><rect class="d" x="520" y="332" width="58" height="6" rx="3" fill="#d9ccff" />
+<!-- right screen: reports -->
+<path class="screen" d="M656 272Q760 268 864 272Q868 328 864 384Q760 388 656 384Q652 328 656 272Z"/>
+<text x="672" y="294">Reports</text>
+<rect class="d" x="806" y="310" width="36" height="10" rx="3" fill="#cfe8ee" /><rect class="d" x="792" y="357" width="52" height="12" rx="3" fill="#ffd9c2" /><rect class="tint bar" x="672" y="308" width="120" height="14" rx="3"/>
+<rect class="p bar b2" style="fill:#d9ccff" x="700" y="332" width="134" height="14" rx="3"/>
+<rect class="p bar b3" style="fill:#ffd9c2" x="686" y="356" width="96" height="14" rx="3"/>
+<path class="l stand" d="M746 387L740 414M774 387L780 414M720 416Q760 412 800 416"/>
+
+<!-- desk -->
+<path class="p" style="fill:#f3d3bb" d="M40 448Q480 442 920 448V470Q480 464 40 470Z"/>
+<path class="l leg" d="M86 470Q82 530 88 580M874 470Q878 530 872 580"/>
+
+<!-- paper stack -->
+<path class="p" d="M128 446L132 420H214L220 446Z"/><path class="f" d="M134 428H212M132 436H216"/>
+<g class="sheet"><path class="p" d="M134 418L140 404H210L214 418Z"/><path class="f" d="M148 411H198"/></g>
+
+<path class="l" d="M606 422q-7-9 0-17M618 422q-7-9 0-17" opacity=".4"/><path class="p" style="fill:#d9ccff" d="M596 426H628V440Q628 447 620 447H604Q596 447 596 440Z"/><path class="l" d="M628 430q11 3 0 11"/><path class="p" style="fill:#8fc59a" d="M862 414q-28-6-24-32q24 4 24 32q-2-34 18-44q14 26-18 44q10-24 34-22q-4 24-34 22"/><path class="p" style="fill:#e8a07a" d="M846 418H880L874 447H852Z"/><rect class="d" x="236" y="436" width="34" height="10" rx="2" fill="#ffeaa7" /><rect class="d" x="240" y="428" width="30" height="8" rx="2" fill="#ffc9d8" />
+<rect x="40" y="466" width="880" height="7" rx="3" fill="#e2b99c"/>
+<!-- radio -->
+<rect class="p" style="fill:#cfe8ee" x="284" y="414" width="62" height="32" rx="6"/><circle class="l" cx="300" cy="430" r="8"/><path class="l" d="M316 424H336M316 432H336M338 414L352 388"/>
+<g class="waves radio"><path class="k" d="M360 386q10 8 0 18M370 378q18 16 0 34"/></g>
+
+<!-- phone -->
+<g class="ring"><path class="p" style="fill:#d9ccff" d="M662 446Q666 420 690 420T718 446Z"/><path class="p" style="fill:#d9ccff" d="M660 414Q690 396 720 414L712 424Q690 412 668 424Z"/><circle class="l" cx="690" cy="434" r="6"/></g>
+<g class="waves"><path class="k" d="M730 408q12 10 2 24M742 398q22 20 4 46M650 408q-12 10-2 24"/></g>
+
+<!-- dispatcher, seen from behind -->
+<g class="breathe">
+  <path class="p" style="fill:#6f6bc9" d="M428 500Q422 408 450 386Q463 376 480 376T510 386Q538 408 532 500Z"/>
+  <path class="f" d="M480 392Q478 440 480 494"/>
+  <path class="p" style="fill:#6f6bc9" d="M438 398Q408 418 398 444Q406 456 420 450Q428 432 446 424"/><circle class="p" style="fill:#c98d6f" cx="406" cy="448" r="8"/>
+  <path class="p" style="fill:#6f6bc9" d="M522 398Q552 418 562 444Q554 456 540 450Q532 432 514 424"/><circle class="p" style="fill:#c98d6f" cx="554" cy="448" r="8"/>
+  <path d="M480 376T510 386Q538 408 532 500H496Q506 430 480 376Z" fill="#000" opacity=".10"/>
+  <g class="head">
+    <path class="p" style="fill:#c98d6f" d="M468 352V376Q480 384 492 376V352"/>
+    <path class="p" style="fill:#3b2f3f" d="M450 326C448 296 462 288 480 288S512 296 510 326C510 350 497 364 480 364S450 350 450 326Z"/>
+    <circle class="p" style="fill:#4a3a4e" cx="480" cy="346" r="13"/>
+    <path class="f" style="stroke:#fff;opacity:.3" d="M462 306Q468 328 472 336M498 306Q492 328 488 336M480 296V333"/>
+    <path class="k" d="M447 320Q444 280 480 281Q516 280 513 320"/>
+    <rect class="tint" x="440" y="316" width="12" height="24" rx="6"/><rect class="tint" x="508" y="316" width="12" height="24" rx="6"/>
+  </g>
+</g>
+
+<!-- chair -->
+<path class="p" style="fill:#2e2c4a" d="M422 462Q480 448 538 462Q548 504 532 522Q480 532 428 522Q412 504 422 462Z"/>
+<path class="f" style="stroke:#fff;opacity:.3" d="M436 480Q480 470 524 480M438 502Q480 494 522 502"/><path class="l base" d="M480 527V560M480 560L438 576M480 560L522 576M480 560V580"/>
+<circle class="p" style="fill:#34324f" cx="436" cy="580" r="6"/><circle class="p" style="fill:#34324f" cx="524" cy="580" r="6"/><circle class="p" style="fill:#34324f" cx="480" cy="584" r="6"/>
+
+<!-- the juggle: four demands, each wired into the dispatcher -->
+<path class="f wire w1" pathLength="1" d="M315 214V248Q315 256 323 256H454Q462 256 462 264V278"/><path class="k pulse u1" pathLength="100" d="M315 214V248Q315 256 323 256H454Q462 256 462 264V278"/>
+<path class="f wire w2" pathLength="1" d="M425 214V230Q425 238 433 238H466Q474 238 474 246V276"/><path class="k pulse u2" pathLength="100" d="M425 214V230Q425 238 433 238H466Q474 238 474 246V276"/>
+<path class="f wire w3" pathLength="1" d="M535 214V230Q535 238 527 238H494Q486 238 486 246V276"/><path class="k pulse u3" pathLength="100" d="M535 214V230Q535 238 527 238H494Q486 238 486 246V276"/>
+<path class="f wire w4" pathLength="1" d="M645 214V248Q645 256 637 256H506Q498 256 498 264V278"/><path class="k pulse u4" pathLength="100" d="M645 214V248Q645 256 637 256H506Q498 256 498 264V278"/>
+<g transform="translate(315 162)"><g class="juggle j1"><circle class="p" style="fill:#6f6bc9" r="27"/><path class="l" d="M-10-14H5L11-8V15H-10ZM-4-4H5M-4 3H5M-4 9H1"/><text y="46" text-anchor="middle">Work order</text></g></g>
+<g transform="translate(425 162)"><g class="juggle j2"><circle class="p" style="fill:#3f9aab" r="27"/><circle class="l" cy="-6" r="7"/><path class="l" d="M-13 15Q-12 3 0 3T13 15"/><path class="k" d="M-9-9Q0-20 9-9"/><text y="46" text-anchor="middle">Technician</text></g></g>
+<g transform="translate(535 162)"><g class="juggle j3"><circle class="p" style="fill:#e8934d" r="27"/><circle class="l" r="14"/><path class="l" d="M0-8V0L7 4"/><text y="46" text-anchor="middle">Time pressure</text></g></g>
+<g transform="translate(645 162)"><g class="juggle j4"><circle class="tint" style="fill:#e8305f" r="27"/><path class="k" d="M0-14L15 12H-15ZM0-4V3M0 8v.5"/><text y="46" text-anchor="middle">Urgent change</text></g></g>
+</svg>

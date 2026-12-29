@@ -1,355 +1,930 @@
-<!doctype html>
-<html class="no-js" lang="en">
-
+<!DOCTYPE html>
+<html lang="en" class="no-js">
 <head>
-    <meta charset="utf-8">
-    <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <title>Anagha Mudigonda</title>
-    <meta name="robots" content="noindex, follow" />
-    <meta name="description" content="">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <!-- Favicon -->
-    <link rel="shortcut icon" type="image/x-icon" href="assets/images/favicon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anagha Mudigonda · UX Research</title>
+<meta name="description" content="Anagha Mudigonda: UX research and design for enterprise and consumer products.">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/footer.css">
+<style>
+  /* Tokens */
+  :root{
+    --bg:#f8f9fc;
+    --ink:#1f1f25;
+    --muted:#5d5f6b;
+    --line:rgba(31,31,37,.12);
+    --pink:#f9004d;
+    --ease:cubic-bezier(.2,.7,.2,1);
+    --dur:.5s;
+    --dist:18px;
+    --pad:clamp(20px,2.6vw,32px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:"Poppins",Helvetica,Arial,system-ui,sans-serif;
+    font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit}
+  ::selection{background:var(--pink);color:#fff}
+  :focus-visible{outline:2px solid var(--pink);outline-offset:3px}
 
-    <!-- CSS
-	============================================ -->
-    <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="assets/css/vendor/bootstrap.min.css">
-    <link rel="stylesheet" href="assets/css/vendor/fontawesome.css">
-    <link rel="stylesheet" href="assets/css/vendor/lightbox.css">
-    <link rel="stylesheet" href="assets/css/plugins/plugins.css">
-    <link rel="stylesheet" href="assets/css/style.css">
+  /* Background: dot field (pointer lights nearby dots), no blobs */
+  /* Dot field lives in the first fold only: it scrolls away with the page */
+  .fold{position:absolute;top:0;left:0;width:100%;height:100vh;z-index:-1;pointer-events:none;overflow:hidden}
+  .fold canvas{display:block;width:100%;height:100%}
 
+  /* Scroll progress */
+  .progress{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--pink);
+    transform:scaleX(0);transform-origin:0 50%;z-index:10}
+
+  /* Top bar */
+  header{
+    position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;
+    align-items:center;flex-wrap:wrap;gap:8px 16px;padding:18px var(--pad);background:rgba(248,249,252,.85);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{font-weight:700;text-decoration:none;letter-spacing:-.01em}
+  /* Following eye: the pink pupil looks toward the pointer (eye-tracking nod) */
+  .eye{display:inline-block;width:16px;height:16px;margin-left:7px;vertical-align:-2px;
+    border:1.5px solid var(--pink);border-radius:50%;position:relative}
+  .eye i{position:absolute;top:50%;left:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;
+    border-radius:50%;background:var(--pink);transition:transform .12s ease-out}
+  nav ul{list-style:none;display:flex;gap:26px}
+  nav a{text-decoration:none;font-size:15px;color:var(--muted)}
+  nav a:hover{color:var(--ink)}
+
+  section[id]{scroll-margin-top:40px}
+  section{padding:clamp(48px,6vw,84px) var(--pad);max-width:1100px;margin:0 auto}
+  .eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+
+  /* Hero */
+  /* Hero fills the first screen (minus the header), so Selected work starts below the fold */
+  .hero{min-height:calc(100vh - 63px);min-height:calc(100svh - 63px);display:flex;flex-direction:column;
+    justify-content:center;align-items:flex-start;padding-top:32px;padding-bottom:88px;position:relative}
+  .hero h1{
+    font-size:clamp(40px,6.6vw,88px);line-height:1.02;letter-spacing:-.035em;
+    font-weight:700;max-width:18ch;
+  }
+  .hero h1 em{font-style:normal;color:var(--pink)}
+  /* Headline line reveal: each line slides up inside its own mask (JS adds .split, then .ready) */
+  .hero h1 .mask{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+  .hero h1 .ln{display:block}
+  .hero h1.split .ln{transform:translateY(110%)}
+  .hero h1.split.ready .ln{transform:none;transition:transform .6s var(--ease);transition-delay:calc(var(--i) * 70ms)}
+  .hero p.lede{margin-top:20px;max-width:58ch;color:var(--muted);font-size:clamp(17px,1.6vw,20px)}
+  .hero p.role{color:var(--ink);font-weight:600}
+  .hero p.belief{margin-top:8px}
+  .hero p.belief strong{color:var(--ink);font-weight:600;padding:0 3px;
+    background:linear-gradient(transparent 12%,#ffd3df 12%,#ffd3df 92%,transparent 92%)}
+  .explore{position:absolute;left:var(--pad);bottom:28px;display:flex;align-items:center;gap:14px;font-size:15px;font-weight:500;text-decoration:none}
+  .explore .ic{width:52px;height:52px;flex:none;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;transition:transform .25s var(--ease),background .25s}
+  .explore .ar{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:square;stroke-linejoin:miter;animation:nudge .7s ease-in-out infinite alternate}
+  .explore:hover{color:var(--pink)}
+  .explore:hover .ic{background:var(--ink)}
+  @keyframes nudge{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
+
+  /* Selected work: company on the left, large project visuals on the right */
+  .work-row{display:grid;grid-template-columns:220px 1fr;gap:20px 48px;align-items:start;padding:32px 0;border-top:1px solid var(--line)}
+  .work-meta{position:sticky;top:96px}
+  .work-meta h2{font-size:24px;letter-spacing:-.02em;line-height:1.15;font-weight:600}
+  .work-meta p{margin-top:16px;font-size:15px;color:var(--muted)}
+  .work-meta p.yrs{margin-top:6px;font-variant-numeric:tabular-nums}
+  .work-list{display:grid;gap:48px;min-width:0}
+  .project h3{margin-top:18px;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.02em;line-height:1.15;font-weight:600}
+  .project h3 a{text-decoration:none}
+  .project h3 a:hover{color:var(--pink)}
+  .project .outcome{margin-top:10px;color:var(--muted);max-width:80ch}
+  .project .outcome b{color:var(--pink);font-weight:700}
+  .project mark{color:var(--ink);font-weight:600;padding:0 3px;white-space:nowrap;
+    background:linear-gradient(transparent 12%,#ffd3df 12%,#ffd3df 92%,transparent 92%)}
+  .project .tags{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:16px}
+  .project .tags li{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .project .tags li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--pink)}
+  .project .soon{display:inline-block;margin-top:14px;font-size:14px;color:var(--muted)}
+  .project .art{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;
+    padding:4%;overflow:hidden;border-radius:8px;isolation:isolate;background:radial-gradient(at 12% 18%,#ffb3c9 0,transparent 55%),radial-gradient(at 88% 12%,#d9ccff 0,transparent 55%),radial-gradient(at 75% 92%,#ffd9c2 0,transparent 55%),#ffe9ef}
+  .project .art svg{display:block;height:100%;max-width:100%}
+  .project .art img{display:block;max-width:100%;height:100%;object-fit:contain;transition:transform .5s var(--ease)}
+  .project .art.shot img{height:100%;width:auto;border-radius:8px;box-shadow:0 18px 30px -16px rgba(31,31,37,.4)}
+  /* Device photo with a transparent background */
+  .project .art.device{padding:2%}
+  .project .art.device img{height:100%;box-shadow:none;border-radius:0}
+  .project:hover .art img{transform:translateY(-6px) scale(1.02)}
+
+  /* AI dispatch diagram */
+  .project .art svg.ai{width:100%}
+  .ai .n{fill:#fff;stroke:#1f1f25;stroke-opacity:.35}
+  .ai .n.f{fill:#ffd3df;stroke:var(--pink);stroke-opacity:1}
+  .ai .g{fill:none;stroke:#1f1f25;stroke-opacity:.08;stroke-width:6}
+  .ai .r{fill:none;stroke-width:2.5;stroke-linejoin:round}
+  .ai .d{fill:#fff;stroke:#1f1f25;stroke-width:1.5}
+  .ai .l{fill:none;stroke:#5d5f6b;stroke-width:1.5}
+  .ai .ring{fill:none;stroke:var(--pink);stroke-width:3;stroke-linecap:round;stroke-dasharray:60 154;transform-origin:54px 112px;animation:aispin 4s linear infinite}
+  .ai text{font-size:10px;font-weight:600;letter-spacing:.12em;fill:#5d5f6b;text-anchor:middle}
+  .js .project .ai .r{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s var(--ease) calc(.3s + var(--i) * .25s)}
+  .js .project.is-in .ai .r{stroke-dashoffset:0}
+  @keyframes aispin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.ai .truck{display:none}.ai .ring{animation:none}.js .project .ai .r{stroke-dashoffset:0;transition:none}}
+
+  /* Experience: one timeline with press, publication and certification in context */
+  .story{font-size:clamp(24px,3vw,34px);letter-spacing:-.02em;line-height:1.2;font-weight:600;max-width:26ch;margin-bottom:24px}
+  .ledger{list-style:none}
+  .ledger > li{display:grid;grid-template-columns:220px 1fr;gap:8px 48px;padding:24px 0;border-top:1px solid var(--line)}
+  .ledger .yrs{color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums;padding-top:3px}
+  .ledger h3{font-size:20px;font-weight:600;line-height:1.3}
+  .ledger .role{color:var(--muted);font-size:15px}
+  .ledger .scope{margin-top:10px;max-width:80ch}
+  .extras{list-style:none;margin-top:16px;display:grid;gap:18px;font-size:14px;color:var(--muted)}
+  .extras li{display:grid;grid-template-columns:160px 1fr;gap:12px}
+  .extras b{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--pink);padding-top:2px}
+  .extras b{display:flex;align-items:center;align-self:start;gap:8px;padding-top:0}
+  .extras svg{width:28px;height:28px;flex:none;padding:6px;border-radius:50%;background:#ffe3eb;
+    fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .extras li.pub a, .extras li.featured a{display:inline-block;margin-bottom:4px;color:var(--ink);font-weight:500}
+  .extras li.pub span, .extras li.featured span{display:block}
+  .tiles{display:flex;flex-wrap:wrap;gap:24px 32px}
+  .extras .tile{display:flex;flex-direction:column;align-items:center;justify-self:auto;width:180px;text-align:center;border:0}
+  .extras .tile:hover{border:0}
+  .tile img{width:128px;height:128px;border-radius:8px;background:#fff;border:1px solid var(--line);object-fit:cover;transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+  .tile img.mark{object-fit:contain;padding:8px}
+  .tile:hover img{transform:translateY(-4px);box-shadow:0 18px 30px -16px rgba(31,31,37,.45)}
+  .tile .src{margin-top:14px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .tile .ttl{margin-top:4px;font-size:14px;line-height:1.4;font-weight:500;color:var(--ink)}
+  .extras li.featured{background:#ffe9ef;border-left:3px solid var(--pink);border-radius:0 8px 8px 0;padding:18px 20px 18px 0}
+  .extras li.featured b{padding-left:17px}
+  .extras li.featured svg{background:#fff}
+  .extras a{text-decoration:none;justify-self:start;border-bottom:1px solid var(--line)}
+  .extras a:hover{color:var(--ink);border-color:currentColor}
+
+  /* About */
+  .about{padding-top:32px;border-top:1px solid var(--line)}
+  .about h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.02em;line-height:1.2;font-weight:600}
+  .about h2 span{font-size:15px;font-weight:400;letter-spacing:0;color:var(--muted)}
+  .about p{margin-top:14px;max-width:72ch}
+  .about strong{font-weight:600}
+  .about mark{color:var(--ink);font-weight:600;padding:0 3px;white-space:nowrap;
+    background:linear-gradient(transparent 12%,#ffd3df 12%,#ffd3df 92%,transparent 92%)}
+
+  /* Photographs and paintings: a strip that drifts, and can be scrolled or dragged */
+  .collage{display:flex;align-items:center;gap:12px;margin-top:20px;padding:10px 0;overflow-x:auto;scrollbar-width:none;cursor:grab}
+  .collage::-webkit-scrollbar{display:none}
+  .collage figure{flex:none;position:relative;height:380px}
+  .collage figure:nth-child(3n+2){height:330px;transform:rotate(-2deg)}
+  .collage figure:nth-child(3n){height:420px;transform:rotate(1.5deg)}
+  /* architecture in black and white; the watercolors keep their colour */
+  .collage img:not([alt*="watercolor"]){filter:grayscale(1)}
+  .collage img{display:block;height:100%;width:auto;border-radius:8px;user-select:none}
+  .collage figcaption{position:absolute;left:8px;bottom:8px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.92);font-size:12px;opacity:0;transition:opacity .2s}
+  .collage figure:hover figcaption,.collage:focus figcaption{opacity:1}
+  @media (max-width:560px){.collage figure,.collage figure:nth-child(n){height:260px}}
+
+  /* less space around About */
+  #experience{padding-bottom:0}
+  #about{padding-top:clamp(16px,2vw,24px);padding-bottom:clamp(28px,3vw,44px)}
+  .about{padding-top:20px}
+
+  /* Circular portrait beside the About text */
+  .about{display:flex;align-items:center;justify-content:space-between;gap:32px 56px}
+  .portrait{order:2;flex:none;width:clamp(180px,24vw,300px);aspect-ratio:1;position:relative;margin-right:clamp(0px,3vw,48px)}
+  /* dotted halo: small dots drift round the photo and move away from the pointer */
+  .portrait .face{display:block;position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden}
+  .halo{position:absolute;left:-25%;top:-25%;width:150%;height:150%;pointer-events:none}
+  .portrait img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.04)}
+  @media (max-width:760px){.about{flex-direction:column;align-items:flex-start}.portrait{order:0}}
+
+  /* Connect: heading on the left, link cards in the project-art colours on the right */
+  .connect{display:grid;grid-template-columns:2fr 3fr;gap:24px 48px;align-items:start;padding-top:32px;border-top:1px solid var(--line)}
+  .connect h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.02em;line-height:1.2;font-weight:600}
+  .connect ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .connect .groups{display:grid;gap:12px}
+  .connect .group{display:grid;grid-template-columns:90px 1fr;gap:6px 16px;align-items:center}
+  .connect h3{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .connect .wide{grid-column:1/-1}
+  .connect a{display:flex;align-items:center;gap:12px;height:100%;padding:16px;border-radius:8px;background:var(--card);text-decoration:none;font-weight:600;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+  .connect .ic{width:40px;height:40px;flex:none;border-radius:50%;background:#fff;color:var(--pink);display:grid;place-items:center}
+  .connect svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .connect .go{margin-left:auto;display:flex;transform:rotate(-45deg)}
+  .connect .go svg{width:20px;height:20px;stroke-width:1.55;stroke-linecap:square;stroke-linejoin:miter}
+  .connect a:hover,.connect a:focus-visible{transform:translateY(-3px);box-shadow:0 14px 24px -16px rgba(31,31,37,.45)}
+  .connect a.tile{flex-direction:column;align-items:stretch;gap:28px}
+  .connect .go.dn{transform:none}
+  .connect .tile-row{display:flex;align-items:center}
+  @media (max-width:760px){.connect{grid-template-columns:1fr}}
+  @media (max-width:480px){.connect li{grid-column:1/-1}.connect .group{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){.connect a{transition:none}.connect a:hover,.connect a:focus-visible{transform:none}}
+
+  /* One arrow for the whole page; .out tilts it for links that leave the site */
+  .arr{display:inline-block;width:1em;height:1em;vertical-align:-.125em;background:currentColor;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='square'%3E%3Cpath d='M4.5 12h14M13 6.5l5.5 5.5-5.5 5.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='square'%3E%3Cpath d='M4.5 12h14M13 6.5l5.5 5.5-5.5 5.5'/%3E%3C/svg%3E") center/contain no-repeat}
+  .arr.out{transform:rotate(-45deg)}
+
+  /* Contact */
+  footer.contact{padding-bottom:0}
+
+  /* Reveal once: only hidden when JS runs (no-JS visitors see everything) */
+  .js .reveal{opacity:0;transform:translate3d(0,var(--dist),0);
+    transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease);
+    transition-delay:var(--d,0s)}
+  .js .reveal.is-in{opacity:1;transform:none}
+
+  /* Pointer-only hover states */
+
+  /* Responsive */
+  @media (max-width:900px){
+    .ledger > li{grid-template-columns:1fr}
+    .work-row{grid-template-columns:1fr}
+    .work-meta{position:static}
+    .work-list{gap:40px}
+  }
+  @media (max-width:560px){
+    .tiles{justify-content:center}
+    .extras li{grid-template-columns:1fr;gap:2px}
+    .extras li.pub a, .extras li.featured a{display:inline-block;margin-bottom:4px;color:var(--ink);font-weight:500}
+  .extras li.featured{padding:16px;gap:8px}
+    .extras li.featured b{padding-left:0}
+    nav ul{gap:10px}
+    nav a{font-size:13px}
+    .brand{font-size:15px}
+  }
+
+  /* Visually hidden, still read by screen readers */
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* Ending: pixel scatter on the name */
+
+  /* Custom cursor (mouse only): a dot with a ring. The ring grows and fills over links,
+     and turns pink and widens while the page scrolls. */
+  .cursor{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+  html.has-cursor, html.has-cursor *{cursor:none !important}
+
+  /* Reduced motion: keep content, drop movement */
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .js .reveal{opacity:1;transform:none;transition:none}
+    .tile img{transition:none}
+    .tile:hover img{transform:none}
+    .project .art img{transition:none}
+    .explore .ar{animation:none}
+    .explore .ic{transition:none}
+    .project:hover .art img{transform:none}
+  }
+
+  /* Splashes: lavender and peach alongside pink, from the project-art backgrounds */
+  :root{--lav:#d9ccff;--peach:#ffd9c2}
+  .hero p.belief strong:nth-of-type(2),.about mark:nth-of-type(2),.project mark:nth-of-type(2){
+    background:linear-gradient(transparent 12%,var(--lav) 12%,var(--lav) 92%,transparent 92%)}
+  .hero p.belief strong:nth-of-type(3),.about mark:nth-of-type(3){
+    background:linear-gradient(transparent 12%,var(--peach) 12%,var(--peach) 92%,transparent 92%)}
+  .progress{background:linear-gradient(90deg,var(--pink),#b9a3ff,#ffb48a)}
+  .project .tags li:nth-child(3n+2)::before{background:#9d85f0}
+  .project .tags li:nth-child(3n)::before{background:#ff9f6e}
+  .extras li.pub svg{background:var(--lav);color:var(--ink)}
+  .extras li.press svg{background:var(--peach);color:var(--ink)}
+  .extras li.featured{background:linear-gradient(100deg,#ffe9ef,#efe9ff 60%,#ffece0)}
+
+  /* Press tiles: compact rectangles, logo on the left and title on the right */
+  .tiles{gap:8px}
+  .extras .tile{display:grid;grid-template-columns:48px 1fr;grid-template-rows:auto auto;align-content:center;column-gap:10px;width:260px;max-width:100%;text-align:left}
+  .tile img{grid-row:1/3;align-self:center;width:48px;height:48px;border-radius:6px}
+  .tile img.mark{padding:3px}
+  .tile .src{margin-top:0;align-self:end;font-size:10px}
+  .tile .ttl{margin-top:1px;align-self:start;font-size:12px;line-height:1.3}
+</style>
+<script data-goatcounter="https://anaghamudigonda.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
 </head>
+<body>
 
-<body class="position-relative spybody" data-spy="scroll" data-target=".navbar-example2" data-offset="150">
-    <div class="main-page">
-        <!-- Start Header Area -->
-        <header class="header-area formobile-menu header--transparent color-black header--sticky">
-            <div class="header-wrapper" id="header-wrapper">
-                <div class="header-left">
-                    <div class="logo">
-                        <a href="index.html">
-                            <img src="assets/images/logo/logo-anagha.png" alt="Personal Logo">
-                        </a>
-                    </div>
-                </div>
-                <div class="header-right">
-                    <nav class="mainmenunav d-lg-block navbar-example2">
-                        <!-- Start Mainmanu Nav -->
-                        <ul class="mainmenu nav nav-pills">
-                            <li class="nav-item"><a class="nav-link smoth-animation active" href="#home">Home</a></li>
-                            <li class="nav-item"><a class="nav-link smoth-animation" href="#portfolio">Work</a></li>
-                            <li class="nav-item"><a class="nav-link smoth-animation" href="#news">News</a></li>
-                            <li class="nav-item"><a class="nav-link " href="about.html">About</a></li>
-                            <li class="nav-item"><a class="nav-link" target="_blank" href="anagha_mudigonda_resume.pdf">Resume</a></li>
-                        </ul>
-                        <!-- End Mainmanu Nav -->
-                    </nav>
-                    <!-- Start Humberger Menu  -->
-                    <div class="humberger-menu d-block d-lg-none pl--20">
-                        <span class="menutrigger text-white">
-                            <i data-feather="menu"></i>
-                        </span>
-                    </div>
-                    <!-- End Humberger Menu  -->
-                    <!-- Start Close Menu  -->
-                    <div class="close-menu d-block d-lg-none">
-                        <span class="closeTrigger">
-                            <i data-feather="x"></i>
-                        </span>
-                    </div>
-                    <!-- End Close Menu  -->
-                </div>
-            </div>
-        </header>
-        <!-- End Header Area -->
-        
-            <!-- Start Slider Area  -->
-            <main class="page-wrapper">
-                <!-- Start Slider Area  -->
-                <div class="slider-wrapper">
-                    <div class="slide designer-portfolio slider-style-3  d-flex align-items-center justify-content-center bg_color--5 rn-slider-height" id="home">
-                        <div class="container">
-                            <div class="row align-items-center">
-                                <div class="col-lg-5">
-                                    <div class="designer-thumbnail"><img src="assets/images/about/avatar-front-bw-01_edited.png" alt="Avatar Image"></div>
-                                </div>
-                                 <div class="col-lg-7 mt_md--40 mt_sm--40">
-                                    <div class="inner text-left"><span>Hi! Welcome to my World</span>
-                                        
-                                        <h2 class="title"> I’m Anagha, I'm a 
-                                                <div class="title text-slide"> 
-                                                    <div class ="title text1-slide"><h2 class="theme-color fontWeight10"> UX Researcher. </h2> </div>
-                                                    <div class ="title text2-slide"><h2 class="theme-color fontWeight10"> UX Designer.</h2></div>
-                                                    <div class ="title text3-slide"><h2 class="theme-color fontWeight10"> Human Factors Engineer. </h2> </div>
-                                              </div>
-                                        </h2>
-                                        <h6> <p> Currently a Graduate Research Assistant in Center for Human, Artificial Intelligence, and Robot Teaming <a class="btn-transparent rn-btn-dark" href="https://globalsecurity.asu.edu/center-human-artificial-intelligence-and-robot-teaming" target="_blank"><span class="text fontWeight900 font--16">(CHART)</span></a>
-                                             Lab at Arizona State University. <br> 
-                                             Former Summer 2021 UX Research Intern at  <a class="btn-transparent rn-btn-dark" href="https://www.servicenow.com/solutions/customer-loyalty.html" target="_blank"><span class="text fontWeight900 font--16">ServiceNow</span></a>.
-                                             I love to transform user insights and "aha-moments" into revenue-driven design principles. 
-                                            </p>
-                                        </h6>
-                                        <div class="social-share-inner">
-                                            <ul class="social-share rn-lg-size d-flex justify-content-start liststyle">
-                                                <li><a href="https://www.linkedin.com/in/anaghamudigonda/"><i class="fab fa-linkedin-in"></i></a></li>
-                                                <li><a href="mailto:anagha1602@gmail.com"><i class="fas fa-envelope"></i></a></li>
-                                            </ul>
-                                        </div>
-
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            <!-- End Slider Area  -->
-
-        <!-- Start Main Portfolio -->
-<div class="main-wrapper" id="portfolio">
-    <!-- Start Portfolio  -->
-    <div class="home-demo-area bg_color--1 ptb--120">
-        <div class="wrapper plr--120 rn-masonary-wrapper">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="section-title text-center pb--30">
-                        <h2 class="subtitle"> Selected Works</h2>
-                    </div>
-                </div>
-            </div>
-            <div class="row mb--20 mt--20">
-                <div class="messonry-button pv-tab-button text-center">
-                    <button data-filter="*" class="is-checked"><span class="filter-text">All Projects</span></button>     
-                    <button data-filter=".cat--1"><span class="filter-text">UX Design</span></button>
-                    <button data-filter=".cat--2"><span class="filter-text">UX Research</span></button>
-                    <button data-filter=".cat--3"><span class="filter-text">Data Analytics</span></button>
-                    <button data-filter=".cat--4"><span class="filter-text">Accessibility</span></button>
-                   <!--<button data-filter=".landing"><span class="filter-text">Landing</span></button>
-                    <button data-filter=".hot"><span class="filter-text">Hot</span></button>---> 
-                </div>
-            </div>
-            <div class="mesonry-list grid-metro3">
-              
-                 <!-- Start Single Demo  -->
-            <div class="single-demo masonry_item portfolio-33-33 cat--2"> 
-                <a href="servicenow-blog-details.html">
-                    <img src="assets/images/portfolio/servicenow/servicenow-1280-850.svg" alt="ServiceNow Banner Image"> <!--image size 1230 X 850-->
-                    <div class="content">
-                        <div class="inner">
-                            <h3 class="title"> ServiceNow </h3>
-                            <p class="info fontWeight400" > Pain points and opportunities in Government 311 Services.</p>
-                            <div class="label-new"><span>Internship Project</span></div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            <!-- End Single Demo  -->
-
-            <!-- Start Single Demo  -->
-            <div class="single-demo masonry_item portfolio-33-33 cat--2"> 
-                <a href="whatsapp.html">
-                    <img src="assets/images/portfolio/whatsapp/whatsapp-1280-850.png" alt="WhatsApp Banner Image"> <!--image size 1230 X 850-->
-                    <div class="content">
-                        <div class="inner">
-                            <h3 class="title"> WhatsApp & trust </h3>
-                            <p class="info fontWeight400" > A new experience to send reliable forward messages.</p>
-                            <!--<div class="label-new"><span>Latest</span></div>----->
-                        </div>
-                    </div>
-                </a>
-            </div>
-            <!-- End Single Demo  -->
-
-            <!-- Start Single Demo  -->
-            <div class="single-demo masonry_item portfolio-33-33 cat--1"> <!--image size 1230 X 850-->
-                <a href="yupptv.html">
-                    <img src="assets/images/portfolio/yupptv/yupp-banner-1280X850.svg" alt="Yupptv Banner">
-                    <h3 class="title">YuppTV 2.0</h3>
-                    <p class="info fontWeight400">
-                        Crafting a flawless (OTT) TV viewing experience for the YuppTV redesign.
-                    </p>
-                    <div class="label-new"><span>Industry Project</span></div>
-                </a>
-            </div>
-            <!-- End Single Demo  -->
-
-            <!-- Start Single Demo  -->
-            <div class="single-demo masonry_item portfolio-33-33 cat--3"> <!--image size 1230 X 850-->
-                <a href="data-analytics.html">
-                    <img src="assets/images/portfolio/data-analytics/da-banner.svg" alt="data-analytics">
-                    <h3 class="title">Student performance prediction</h3>
-                    <p class="info fontWeight400">A regression model to predict                  
-                        student grades.</p>
-                    <!--<div class="label-new"><span>New</span></div>---->
-                </a>
-            </div>
-            <!-- End Single Demo  -->
-
-            <!-- Start Single Demo  -->
-            <div class="single-demo masonry_item portfolio-33-33 cat--2  cat--4"> <!--image size 1230 X 850-->
-                <a  href="autism.html">
-                    <img src="assets/images/portfolio/autism/autism-banner.svg" alt="autism-banner">
-                    <h3 class="title">Autistic children & cognitive development</h3>
-                    <p class="info fontWeight400">Improving lives with accessible technology.</p>
-                </a>
-            </div>
-            <!-- End Single Demo  -->
-
-           
-
-
-
-
-
-
-
-
-        </div>
-    </div>
+<div class="fold" aria-hidden="true">
+  <canvas id="dots"></canvas>
 </div>
-<!-- End Home Demo  -->
+<div class="progress" id="progress" aria-hidden="true"></div>
 
-<!-- Start News Content  -->
-<div class="rn-featured-service-area pt--90 pb--120 bg_color--5" id="news">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-3 col-md-6 col-12 mt--30">
-                <div class="section-title text-left">
-                    <h3 class="title">In the Press</h3>
-                    <p>Media coverage of the projects.</p>
-                     <!--<div class="service-btn"><a class="btn-transparent rn-btn-dark" href="service.html"><span class="text">View more</span></a></div>--->
-                </div>
-            </div>
-            <div class="col-lg-9">
-                <div class="row">
+<header>
+  <a class="brand" href="#top">Anagha Mudigonda<span class="eye" aria-hidden="true"><i></i></span></a>
+  <nav aria-label="Primary">
+    <ul>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#connect">Connect</a></li>
+    </ul>
+  </nav>
+</header>
 
+<main id="top">
 
-                    <div class="col-lg-4 col-md-4 mt--30">
-                        <div class="standard-service">
-                            <div class="thumbnai pb--10"><img src="assets/images/press/asu-now.svg" alt="Assist"></div> <!--thumnnail 285 X210--> <!--press coverage1-->
-                            <div class="content">
-                                <h3><a target="_blank" href="https://asunow.asu.edu/20200901-solutions-testing-human-teammates-minecraft">ASU researchers are developing artificial intelligence that can communicate with humans within Minecraft</a></h3>
-                                <span class="category  fontWeight600">September 1, 2020</span>
-                                <p> “Watching the researchers transform the experiment data into stunning and useful data stories has expanded my perspective,” master's degree student Anagha Mudigonda said</p><a class="btn-transparent rn-btn-dark" target="_blank" href="https://asunow.asu.edu/20200901-solutions-testing-human-teammates-minecraft">
-                                    <span class="text">Read the article</span>
-                                    </a>
-                                
-                            </div>
-                        </div>
-                    </div>
+  <section class="hero">
+    <h1 id="headline">I research when and how <em>humans and AI</em> should work together.</h1>
+    <p class="lede role reveal" style="--d:.15s">Senior UX Researcher with 8+ years across consumer and enterprise software. Currently at ServiceNow.</p>
+    <p class="lede belief reveal" style="--d:.2s">Forget another AI experience. I uncover the experiences that people actually <strong>trust</strong>, <strong>value</strong> and <strong>adopt</strong>.</p>
+    <a class="explore reveal" style="--d:.25s" href="#work"><span class="ic" aria-hidden="true"><svg class="ar" viewBox="0 0 24 24"><path d="M12 4.5v14M6.5 13l5.5 5.5 5.5-5.5"/></svg></span>Explore my work</a>
+  </section>
 
+  <section id="work">
+    <p class="eyebrow reveal">Selected work</p>
+    <div class="work-row">
+      <div class="work-meta">
+        <h2>ServiceNow</h2>
+        <p class="yrs">2021 – present</p>
+        <p>Strategic research lead for a flagship enterprise product, covering product quality, adoption and future AI experiences.</p>
+      </div>
+      <div class="work-list">
+        <article class="project reveal">
+          <div class="art shot"><img src="assets/images/portfolio/dispatcher/dispatcher-workspace.png" alt="Dispatcher Workspace: work order list, route map and agent schedule" loading="lazy"></div>
+          <h3><a href="pages/dispatcher-workspace.html">Raising UX quality on Dispatcher Workspace <i class="arr" aria-hidden="true"></i></a></h3>
+          <p class="outcome">What it took to build research maturity and reach <mark>80% task success</mark> and <mark>88% usability</mark> on a flagship product.</p>
+          <ul class="tags"><li>Research strategy</li><li>Concept to benchmarking</li><li>Rolling research</li></ul>
+        </article>
+        <article class="project reveal">
+          <div class="art"><svg class="ai" viewBox="0 12 400 204" role="img" aria-label="Illustration of an AI assistant, a dispatch map and a dispatcher"><rect x="116" y="40" width="168" height="148" rx="10" class="n"/><path d="M116 88H284M116 138H284M158 40V188M242 40V188" class="g"/><path d="M128 70H168V104H232" class="r" pathLength="1" stroke="#f9004d" style="--i:0"/><path d="M128 150H176V126H256" class="r" pathLength="1" stroke="#9d85f0" style="--i:1"/><path d="M148 176V140H212V66H260" class="r" pathLength="1" stroke="#ff9f6e" style="--i:2"/><path transform="translate(232 104)" d="M0 0C-4-6-8-9-8-14a8 8 0 1 1 16 0C8-9 4-6 0 0Z" fill="#f9004d"/><circle cx="232" cy="90" r="3" fill="#fff"/><path transform="translate(256 126)" d="M0 0C-4-6-8-9-8-14a8 8 0 1 1 16 0C8-9 4-6 0 0Z" fill="#9d85f0"/><circle cx="256" cy="112" r="3" fill="#fff"/><path transform="translate(260 66)" d="M0 0C-4-6-8-9-8-14a8 8 0 1 1 16 0C8-9 4-6 0 0Z" fill="#ff9f6e"/><circle cx="260" cy="52" r="3" fill="#fff"/><g class="truck"><path d="M-9-6H3V4H-9ZM3-2H7L10 1V4H3Z" fill="#f9004d" stroke="#1f1f25" stroke-width="1"/><animateMotion dur="6s" repeatCount="indefinite" path="M128 70H168V104H232"/></g><g class="truck"><path d="M-9-6H3V4H-9ZM3-2H7L10 1V4H3Z" fill="#9d85f0" stroke="#1f1f25" stroke-width="1"/><animateMotion dur="7s" repeatCount="indefinite" path="M128 150H176V126H256"/></g><g class="truck"><path d="M-9-6H3V4H-9ZM3-2H7L10 1V4H3Z" fill="#ff9f6e" stroke="#1f1f25" stroke-width="1"/><animateMotion dur="8s" repeatCount="indefinite" path="M148 176V140H212V66H260"/></g><circle cx="54" cy="112" r="34" class="n"/><circle cx="54" cy="112" r="34" class="ring"/><rect x="39" y="102" width="30" height="24" rx="8" class="d"/><path d="M54 102V93" class="l"/><circle cx="54" cy="91" r="3" fill="#f9004d"/><circle cx="48" cy="113" r="2.5" fill="#1f1f25"/><circle cx="60" cy="113" r="2.5" fill="#1f1f25"/><circle cx="346" cy="112" r="34" class="n f"/><circle cx="346" cy="104" r="9" class="d"/><path d="M330 130a16 14 0 0 1 32 0Z" class="d"/><path d="M90 112H110M284 112H306" class="l"/><path d="M116 112l-7-4v8zM312 112l-7-4v8z" fill="#5d5f6b"/></svg></div>
+          <h3>The dispatcher, now and next</h3>
+          <ul class="tags"><li>Case study coming soon</li></ul>
+        </article>
+      </div>
+    </div>
+    <div class="work-row">
+      <div class="work-meta">
+        <h2>YuppTV</h2>
+        <p class="yrs">2016 – 2018</p>
+        <p>Senior UX Designer. Led UX strategy and research for a global streaming platform.</p>
+      </div>
+      <div class="work-list">
+        <article class="project reveal">
+          <div class="art shot device"><img src="assets/images/portfolio/yupptv/yupp-responsive-card.png" alt="YuppTV movie screens on TV, desktop, tablet and phone" loading="lazy"></div>
+          <h3><a href="pages/yupptv.html">YuppTV transformation <i class="arr" aria-hidden="true"></i></a></h3>
+          <p class="outcome"><mark>1M to 13M+ users</mark> in 10 months: The playbook behind our growth.<br>One experience across <mark>25+ devices</mark>, from smart TVs to mobile.</p>
+          <ul class="tags"><li>UX strategy</li><li>Cross-platform design</li><li>Usability testing</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
 
-                    <div class="col-lg-4 col-md-4 mt--30">
-                        <div class="standard-service">
-                            <div class="thumbnai pb--10"><img src="assets/images/press/garbage-truck.png" alt="Grabage Truck"></div> <!--thumnnail 285 X210--> <!--press coverage1-->
-                            <div class="content">
-                                <h3><a target="_blank" href="https://asunow.asu.edu/20200227-%E2%80%98garbage-truck-future%E2%80%99-project-sparks-innovation">'Garbage Truck of the Future’ project sparks innovation</a></h3>
-                                <span class="category  fontWeight600">February 27, 2020</span>
-                                <p> One of the more far-out ideas was a garbage-carrying truck body that disconnects from the cab and drives itself to the dump.</p><a class="btn-transparent rn-btn-dark" target="_blank" href="https://asunow.asu.edu/20200227-%E2%80%98garbage-truck-future%E2%80%99-project-sparks-innovation">
-                                    <span class="text">Read the article</span>
-                                    </a>
-                                
-                            </div>
-                        </div>
-                    </div>
-
-                    
-                    <div class="col-lg-4 col-md-4 mt--30">
-                        <div class="standard-service">
-                            <div class="thumbnai"><img src="assets/images/press/yourstory.svg" alt="YuppTV New Design"></div> <!--thumnnail 285 X210--> <!--press coverage2-->
-                            <div class="content">
-                                <h3><a target="_blank" href="https://yourstory.com/2018/02/yupptv-decade-old-video-streaming-service-diaspora-finally-finding-savvy-audience?utm_pageloadtype=scroll">YuppTV, a decade-old video-streaming service for the diaspora, is finally finding a savvy audience. </a></h3>
-                                <div class="category fontWeight600">February 10, 2018</div>
-                                <p>
-                                    With a slew of multi-language offerings in live and catch-up TV, movies, original shows and film premiers, 
-                                    YuppTV is out to “change status quo” in the entertainment industry.</p>
-                                    <a class="btn-transparent rn-btn-dark" target="_blank" href="https://yourstory.com/2018/02/yupptv-decade-old-video-streaming-service-diaspora-finally-finding-savvy-audience?utm_pageloadtype=scroll"><span
-                                        class="text">Read the article</span>
-                                    </a>
-
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-4 col-md-4 mt--30">
-                        <div class="standard-service">
-                            <div class="thumbnai"><img src="assets/images/press/hindu.svg" alt="MiniTheater"></div> <!--thumnnail 285 X210--> <!--press coverage3-->
-                            <div class="content">
-                                        <h3><a target="_blank" href="https://www.thehindubusinessline.com/business-wire/yupptv-launches-quotmini-theatrequot-to-premier-new-movie-releases-for-indian-expats-globally/article9692477.ece">YuppTV launches "Mini Theatre" to premier new movie releases for Indian expats globally </a></h3>
-                                        <div class="category fontWeight600">May 21, 2017</div>
-                                        <p> Users outside of India will have the opportunity to access new Indian movie releases, just like they used to, back at home in India.</p>
-                                        <a class="btn-transparent rn-btn-dark" target="_blank"  href="https://www.thehindubusinessline.com/business-wire/yupptv-launches-quotmini-theatrequot-to-premier-new-movie-releases-for-indian-expats-globally/article9692477.ece">
-                                            <span class="text">Read the article</span>
-                                        </a> 
-                                        
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  <section id="experience">
+    <p class="eyebrow reveal">Other work</p>
+    <ul class="ledger">
+      <li class="reveal">
+        <span class="yrs">2020 – 2021</span>
+        <div>
+          <h3>CHART Lab, Arizona State University</h3>
+          <p class="role">Graduate Research Assistant, DARPA project</p>
+          <p class="scope">Studied human-AI-robot teaming: remote protocols for 27+ participants and eye tracking with OpenFace.</p>
+          <ul class="extras">
+            <li class="featured">
+              <b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Key paper</b>
+              <div>
+                <a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=IUWgMzUAAAAJ&amp;citation_for_view=IUWgMzUAAAAJ:u5HHmVD_uO8C" target="_blank" rel="noopener">Remote research methods for Human–AI–Robot teaming <i class="arr out" aria-hidden="true"></i></a>
+                <span>Lematta, G. J., … Mudigonda, A., et al. (2022). <i>Human Factors and Ergonomics in Manufacturing &amp; Service Industries, 32</i>(1).</span>
+              </div>
+            </li>
+            <li class="pub"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Publication</b><div><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=IUWgMzUAAAAJ&amp;citation_for_view=IUWgMzUAAAAJ:u-x6o8ySG0sC" target="_blank" rel="noopener">Establishing human observer criterion in evaluating artificial social intelligence agents in a search and rescue task <i class="arr out" aria-hidden="true"></i></a><span>Huang, L., Freeman, J., Cooke, N. J., et al. (2025). <i>Topics in Cognitive Science, 17</i>(2), 349–373.</span></div></li>
+            <li class="pub"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Publication</b><div><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=IUWgMzUAAAAJ&amp;citation_for_view=IUWgMzUAAAAJ:d1gkVwhDpl0C" target="_blank" rel="noopener">Using humans’ theory of mind to study artificial social intelligence in Minecraft search and rescue <i class="arr out" aria-hidden="true"></i></a><span>Huang, L., Freeman, J., Cooke, N. J., et al. (2021). <i>Journal of Cognitive Science</i>.</span></div></li>
+            <li class="press"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4"/></svg>Press</b>
+              <div class="tiles">
+                <a class="tile" href="https://asunow.asu.edu/20200901-solutions-testing-human-teammates-minecraft" target="_blank" rel="noopener">
+                  <img src="assets/images/press/asu-now-white.svg" alt="" loading="lazy">
+                  <span class="src">ASU Now <i class="arr out" aria-hidden="true"></i></span>
+                  <span class="ttl">AI that can communicate with humans within Minecraft</span>
+                </a>
+                <a class="tile" href="https://asunow.asu.edu/20200227-%E2%80%98garbage-truck-future%E2%80%99-project-sparks-innovation" target="_blank" rel="noopener">
+                  <img src="assets/images/press/asu-now-white.svg" alt="" loading="lazy">
+                  <span class="src">ASU Now <i class="arr out" aria-hidden="true"></i></span>
+                  <span class="ttl">‘Garbage Truck of the Future’ sparks innovation</span>
+                </a>
+              </div>
+            </li>
+          </ul>
         </div>
+      </li>
+      <li class="reveal">
+        <span class="yrs">2016 – 2018</span>
+        <div>
+          <h3>YuppTV</h3>
+          <p class="role">Senior UX Designer</p>
+          <p class="scope">Unified UX across 25+ device platforms and mentored a team of five designers.</p>
+          <ul class="extras">
+            <li class="press"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4"/></svg>Press</b>
+              <div class="tiles">
+                <a class="tile" href="https://yourstory.com/2018/02/yupptv-decade-old-video-streaming-service-diaspora-finally-finding-savvy-audience" target="_blank" rel="noopener">
+                  <img src="assets/images/press/yourstory-white.svg" alt="" loading="lazy" class="mark">
+                  <span class="src">YourStory <i class="arr out" aria-hidden="true"></i></span>
+                  <span class="ttl">YuppTV is finally finding a savvy audience</span>
+                </a>
+                <a class="tile" href="https://www.thehindubusinessline.com/business-wire/yupptv-launches-quotmini-theatrequot-to-premier-new-movie-releases-for-indian-expats-globally/article9692477.ece" target="_blank" rel="noopener">
+                  <img src="assets/images/press/hindu-white.png" alt="" loading="lazy" class="mark">
+                  <span class="src">BusinessLine <i class="arr out" aria-hidden="true"></i></span>
+                  <span class="ttl">YuppTV launches “Mini Theatre”</span>
+                </a>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </li>
+      <li class="reveal">
+        <span class="yrs">2013 – 2016</span>
+        <div>
+          <h3>Riktam Technologies</h3>
+          <p class="role">UX Designer</p>
+          <p class="scope">Sole UX researcher, running five-day research and design sprints across 12+ platforms.</p>
+          <ul class="extras">
+            <li><b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5 7 21l5-3 5 3-1.5-7.5"/></svg>Certification</b><span>Certified Usability Analyst (HFI-CUA), 2015 · ID #2015-5683</span></li>
+          </ul>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section id="about">
+    <p class="eyebrow reveal">About</p>
+    <div class="about">
+      <figure class="portrait reveal">
+        <canvas class="halo" aria-hidden="true"></canvas>
+        <span class="face"><img src="assets/images/about/am-photo.jpeg" alt="Anagha Mudigonda smiling, wearing glasses" width="533" height="533"></span>
+      </figure>
+      <div class="reveal">
+        <h2>Hi, I’m Anagha <span>/a-na-Gha/</span></h2>
+        <p>Born and raised in India, I started my career designing digital products and scaled YuppTV’s streaming platform to <mark>13M+ users</mark> across <mark>25+ devices</mark>. Obsessed with the <em>why</em> behind human behavior, I moved to Arizona State University for an M.S. in Human Systems Engineering, where I modeled collaboration between <mark>humans and AI</mark> in <mark>DARPA research labs</mark>.</p>
+        <p>Today, as a <strong>Senior UX Researcher at ServiceNow</strong>, I look beyond the immediate brief to shape <mark>enterprise AI strategy</mark>. I turn ambiguous challenges into the adoption guardrails and research frameworks teams rely on for years.</p>
+        <p>When I’m not researching, I’m usually based in the Bay Area with a paintbrush in hand, out taking photographs, or practicing the violin.</p>
+      </div>
     </div>
-</div>
-<!-- End News Content  -->
-        </main>
-        <!-- End Page Wrapper  -->
-                        <!-- Start Footer Style Two  -->
-                        <footer>
-                            <div class="footer-style-2 ptb--100 bg_image bg_image--3" data-black-overlay="8">
-                                <div class="wrapper plr--50 plr_sm--20">
-                                    <div class="row align-items-center justify-content-between">
-                                        <div class="col-lg-4 col-md-6 col-12">
-                                            <div class="inner text-lg-right text-center mt_md--20 mt_sm--20">
-                                                <div class="text-center">
-                                                    <p> Made by Anagha </p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 col-12">
-                                            
-                                            <div class="inner text-center">
-                                                <ul class="social-share rn-lg-size d-flex justify-content-center liststyle">
-                                                    <li><a href="https://www.linkedin.com/in/anaghamudigonda/"><i class="fab fa-linkedin-in"></i></a></li>
-                                                    <li><a href="mailto:anagha1602@gmail.com"><i class="fas fa-envelope"></i></a></li>
-                                                    <li><a href="https://medium.com/anagha-mudigonda"><i class="fab fa-medium"></i></a></li>
-                                                    <li><a href="https://www.instagram.com/anaghamudigonda/"><i class="fab fa-instagram"></i></a></li>
-                                                </ul>
-                                            </div>
-                                        </div>   
-                                        
-                                        <div class="col-lg-4 col-md-6 col-12">
-                                            <div class="inner text-lg-right text-center mt_md--20 mt_sm--20">
-                                                <div class="text-center">
-                                                    <p> Launched in 2020. All Rights Reserved </p>
-                                                </div>
-                                            </div>
-                                        </div>
-    
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- End Footer Style Two  -->
-                        </footer>     
+    <div class="collage reveal" tabindex="0" role="region" aria-label="My photographs and paintings">
+        <figure><img src="assets/images/about/collage/Boat%20watercolor.jpeg" alt="Boat watercolor" width="671" height="900" loading="lazy" draggable="false"><figcaption>Boat watercolor</figcaption></figure>
+        <figure><img src="assets/images/about/collage/Louvre%20pyramid%2C%20Paris.jpeg" alt="Louvre pyramid, Paris" width="900" height="674" loading="lazy" draggable="false"><figcaption>Louvre pyramid, Paris</figcaption></figure>
+        <figure><img src="assets/images/about/collage/Curves%2C%20WTC%20Memorial.jpeg" alt="Curves, WTC Memorial" width="674" height="900" loading="lazy" draggable="false"><figcaption>Curves, WTC Memorial</figcaption></figure>
+        <figure><img src="assets/images/about/collage/Shadow%20grid%2C%20Tempe.jpeg" alt="Shadow grid, Tempe" width="684" height="900" loading="lazy" draggable="false"><figcaption>Shadow grid, Tempe</figcaption></figure>
+        <figure><img src="assets/images/about/collage/Birdie%20watercolor.jpeg" alt="Birdie watercolor" width="900" height="630" loading="lazy" draggable="false"><figcaption>Birdie watercolor</figcaption></figure>
+        <figure><img src="assets/images/about/collage/Uffizi%2C%20Florence.jpeg" alt="Uffizi, Florence" width="570" height="900" loading="lazy" draggable="false"><figcaption>Uffizi, Florence</figcaption></figure>
+        <figure><img src="assets/images/about/collage/Ekambareswarar%20Temple.jpeg" alt="Ekambareswarar Temple" width="900" height="900" loading="lazy" draggable="false"><figcaption>Ekambareswarar Temple</figcaption></figure>
+        <figure><img src="assets/images/about/collage/Curves%2C%20Paris%20Airport.jpeg" alt="Curves, Paris Airport" width="900" height="673" loading="lazy" draggable="false"><figcaption>Curves, Paris Airport</figcaption></figure>
+        <figure><img src="assets/images/about/collage/Ponte%20Vecchio%20Florence.jpeg" alt="Ponte Vecchio Florence" width="686" height="900" loading="lazy" draggable="false"><figcaption>Ponte Vecchio Florence</figcaption></figure>
+        <figure><img src="assets/images/about/collage/ASU%20Gammage%20Auditorium.jpeg" alt="ASU Gammage Auditorium" width="900" height="676" loading="lazy" draggable="false"><figcaption>ASU Gammage Auditorium</figcaption></figure>
+        <figure><img src="assets/images/about/collage/Louvre%20staircase.jpeg" alt="Louvre staircase" width="645" height="900" loading="lazy" draggable="false"><figcaption>Louvre staircase</figcaption></figure>
+      </div>
+  </section>
 
+  <section id="connect">
+    <div class="connect reveal">
+      <h2>Let’s connect</h2>
+      <div class="groups">
+        <div class="group">
+          <h3>Say hello</h3>
+          <ul>
+            <li><a style="--card:#ffe9ef" href="mailto:anagha1602@gmail.com" data-goatcounter-click="email_clicked"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.500 6 8.500-6"/></svg></span>Email</a></li>
+            <li><a style="--card:#cbdcf1" href="https://www.linkedin.com/in/anaghamudigonda/" target="_blank" rel="noopener" data-goatcounter-click="linkedin_clicked"><span class="ic" style="color:#0a66c2" aria-hidden="true"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M4 9h3.500v11H4zM5.750 3.500a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM10 9h3.300v1.600c.6-1 1.9-1.9 3.6-1.9 3 0 3.600 2 3.600 4.600V20H17v-5.900c0-1.400 0-2.600-1.700-2.600s-1.800 1.200-1.800 2.600V20H10z"/></svg></span>LinkedIn<span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12h14M13 6.5l5.5 5.5-5.5 5.5"/></svg></span></a></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Resume</h3>
+          <ul>
+            <li><a class="tile" style="--card:#ffb3c9" href="assets/files/anagha-mudigonda-resume.pdf" download="Anagha-Mudigonda-Resume.pdf" data-goatcounter-click="resume_downloaded"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 1.5-2.200s0-2.300 1.500-2.300h2.500c2 0 3.500-1.5 3.500-4C21 7 17 3 12 3z"/><path d="M7.500 12h.01M9.500 8h.01M14.500 7.500h.01"/></svg></span><span class="tile-row">Styled Resume<span class="go dn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></svg></span></span></a></li>
+            <li><a class="tile" style="--card:#ffd9c2" href="assets/files/anagha-mudigonda-resume.docx" download="Anagha-Mudigonda-Resume-ATS.docx" data-goatcounter-click="resume_downloaded"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="tile-row">ATS Resume<span class="go dn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></svg></span></span></a></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Research</h3>
+          <ul>
+            <li class="wide"><a style="--card:#d9ccff" href="https://scholar.google.com/citations?user=IUWgMzUAAAAJ&amp;hl=en" target="_blank" rel="noopener"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 9 9-4 9 4-9 4zM7 11v5c3 2 7 2 10 0v-5M21 9v5"/></svg></span>Google Scholar<span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12h14M13 6.5l5.5 5.5-5.5 5.5"/></svg></span></a></li>
+          </ul>
+        </div>
+      </div>
     </div>
+  </section>
 
-    <!-- JS
-============================================ -->
-    <!-- Modernizer JS -->
-    <script src="assets/js/vendor/modernizr.min.js"></script>
-    <!-- jQuery JS -->
-    <script src="assets/js/vendor/jquery.js"></script>
-    <!-- Bootstrap JS -->
-    <script src="assets/js/vendor/bootstrap.min.js"></script>
-    <script src="assets/js/vendor/stellar.js"></script>
-    <script src="assets/js/vendor/particles.js"></script>
-    <script src="assets/js/vendor/masonry.js"></script>
-    <script src="assets/js/vendor/stickysidebar.js"></script>
-    <script src="assets/js/vendor/contactform.js"></script>
-    <script src="assets/js/plugins/plugins.min.js"></script>
-    <!-- Main JS -->
-    <script src="assets/js/main.js"></script>
+  <footer class="contact" id="contact">
+  <div class="site-footer">
+    <div class="sf-nameband">
+        <h2 class="sr-only sf-name">Anagha Mudigonda</h2>
+        <canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="sf-meta">
+        <p class="sf-copy">© 2026 Anagha Mudigonda &amp; LLMs &amp; great design inspirations</p>
+        <nav class="sf-links" aria-label="Footer">
+            <a href="https://www.linkedin.com/in/anaghamudigonda/" target="_blank" rel="noopener" data-goatcounter-click="linkedin_clicked">LinkedIn</a>
+            <a href="mailto:anagha1602@gmail.com" data-goatcounter-click="email_clicked">Email</a>
+        </nav>
+    </div>
+  </div>
+  </footer>
 
+</main>
+
+<script src="assets/js/pixel-name.js"></script>
+<script>
+  (function(){
+    document.documentElement.classList.remove('no-js');
+    document.documentElement.classList.add('js');
+
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    /* Reveal once */
+    var items = document.querySelectorAll('.reveal');
+    if (reduce || !('IntersectionObserver' in window)) {
+      items.forEach(function(el){ el.classList.add('is-in'); });
+    } else {
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+      items.forEach(function(el){ io.observe(el); });
+    }
+
+    /* Scroll progress */
+    var bar = document.getElementById('progress');
+    var ticking = false;
+    function setProgress(){
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var p = max > 0 ? window.scrollY / max : 0;
+      bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+      ticking = false;
+    }
+    window.addEventListener('scroll', function(){
+      if (!ticking) { ticking = true; requestAnimationFrame(setProgress); }
+    }, { passive: true });
+    setProgress();
+
+    /* Headline: split into visual lines, keep <em> styling, and keep the full sentence for screen readers */
+    var h1 = document.getElementById('headline');
+    if (!reduce && h1 && document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function(){
+        var full = h1.textContent.replace(/\s+/g, ' ').trim();
+        var items = [];
+        Array.prototype.forEach.call(h1.childNodes, function(n){
+          var isEm = n.nodeName === 'EM';
+          n.textContent.split(/\s+/).forEach(function(w){ if (w) items.push({ w: w, em: isEm }); });
+        });
+        h1.textContent = '';
+        var sr = document.createElement('span');
+        sr.className = 'sr-only';
+        sr.textContent = full;
+        h1.appendChild(sr);
+        var wrap = document.createElement('span');
+        wrap.setAttribute('aria-hidden', 'true');
+        h1.appendChild(wrap);
+        var spans = items.map(function(it, i){
+          if (i > 0) wrap.appendChild(document.createTextNode(' '));
+          var s = document.createElement(it.em ? 'em' : 'span');
+          s.textContent = it.w;
+          wrap.appendChild(s);
+          return s;
+        });
+        var tops = spans.map(function(s){ return s.offsetTop; });
+        var line = null, lastTop = null, count = 0;
+        spans.forEach(function(s, i){
+          if (lastTop === null || Math.abs(tops[i] - lastTop) > 4) {
+            var mask = document.createElement('span');
+            mask.className = 'mask';
+            line = document.createElement('span');
+            line.className = 'ln';
+            line.style.setProperty('--i', count++);
+            mask.appendChild(line);
+            wrap.insertBefore(mask, s);
+            lastTop = tops[i];
+          }
+          line.appendChild(s);
+          line.appendChild(document.createTextNode(' '));
+        });
+        Array.prototype.slice.call(wrap.childNodes).forEach(function(n){
+          if (n.nodeType === 3) wrap.removeChild(n);
+        });
+        h1.classList.add('split');
+        requestAnimationFrame(function(){ h1.classList.add('ready'); });
+      });
+    }
+
+    /* Custom cursor: dot follows the pointer, ring lags behind and changes with hover and scroll */
+    if (fine && !reduce) {
+      document.documentElement.classList.add('has-cursor');
+      var cc = document.createElement('canvas');
+      cc.className = 'cursor';
+      cc.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(cc);
+      var cx = cc.getContext('2d');
+      var cw = 0, ch = 0, cdpr = 1;
+      function sizeCursor(){
+        cdpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = window.innerWidth; ch = window.innerHeight;
+        cc.width = cw * cdpr; cc.height = ch * cdpr;
+        cx.setTransform(cdpr, 0, 0, cdpr, 0, 0);
+      }
+      sizeCursor();
+      window.addEventListener('resize', sizeCursor);
+
+      var px = -100, py = -100, rx = -100, ry = -100, rr = 14;
+      var inside = false, hover = false, boost = 0, lastY = window.scrollY;
+      var INK = '#f9004d', PINK = '#f9004d';
+      var tick = 0;
+
+      window.addEventListener('pointermove', function(e){
+        px = e.clientX; py = e.clientY; inside = true;
+        var t = document.elementFromPoint(px, py);
+        hover = !!(t && t.closest('a, button, [data-cursor-target]'));
+      }, { passive: true });
+      document.documentElement.addEventListener('mouseleave', function(){ inside = false; });
+      window.addEventListener('scroll', function(){
+        var d = Math.abs(window.scrollY - lastY);
+        lastY = window.scrollY;
+        boost = Math.min(1, boost + d / 40);
+      }, { passive: true });
+
+      (function loop(){
+        tick++;
+        boost *= 0.9;
+        var target = hover ? 28 : 14 + boost * 10;
+        rr += (target - rr) * 0.2;
+        rx += (px - rx) * 0.22;
+        ry += (py - ry) * 0.22;
+        var color = (hover || boost > 0.15) ? PINK : INK;
+        cx.clearRect(0, 0, cw, ch);
+        if (inside) {
+          /* Uneven, hand-drawn ring: nine points with slow, uneven wobble */
+          cx.beginPath();
+          for (var k = 0; k < 9; k++) {
+            var ang = (k / 9) * Math.PI * 2;
+            var wob = 1.7 * Math.sin(tick / 34 + 1.7 * k) + 0.9 * Math.cos(tick / 21 + 2.3 * k);
+            var rad = rr + wob * (hover ? 0.5 : 1);
+            var qx = rx + Math.cos(ang) * rad, qy = ry + Math.sin(ang) * rad;
+            if (k === 0) cx.moveTo(qx, qy); else cx.lineTo(qx, qy);
+          }
+          cx.closePath();
+          cx.strokeStyle = color;
+          cx.lineWidth = 1.5;
+          cx.globalAlpha = hover ? 0.9 : 0.55;
+          cx.stroke();
+          cx.globalAlpha = 1;
+          cx.beginPath();
+          cx.arc(px, py, 3, 0, Math.PI * 2);
+          cx.fillStyle = color;
+          cx.fill();
+        }
+        requestAnimationFrame(loop);
+      })();
+    }
+
+    /* Following eye in the header */
+    var eye = document.querySelector('.eye');
+    if (eye && fine && !reduce) {
+      var pupil = eye.firstElementChild;
+      window.addEventListener('pointermove', function(e){
+        var r = eye.getBoundingClientRect();
+        var dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+        var d = Math.hypot(dx, dy) || 1, m = Math.min(3.5, d / 10);
+        pupil.style.transform = 'translate(' + (dx / d * m).toFixed(2) + 'px,' + (dy / d * m).toFixed(2) + 'px)';
+      }, { passive: true });
+    }
+
+    PixelName.init(document.querySelector('.sf-nameband'));
+
+    /* Shape field: a grid of small grey shapes. Near the pointer they grow, rotate and take a colour.
+       While the pointer is still, a few random shapes pulse. Static under reduced motion, and only animated on screen. */
+    var cv = document.getElementById('dots');
+    var g = cv.getContext('2d');
+    var GRID = 32, GREY = 'rgba(31,31,37,0.28)';
+    /* Palette from the page tokens: signal pink, ink, slate, soft pink, lavender and peach */
+    var PALETTE = [
+      { type: 'solid', color: '#f9004d' },
+      { type: 'solid', color: '#1f1f25' },
+      { type: 'solid', color: '#5d5f6b' },
+      { type: 'solid', color: '#ff8fb1' },
+      { type: 'solid', color: '#9d85f0' },
+      { type: 'solid', color: '#ff9f6e' },
+      { type: 'gradient', stops: ['#f9004d', '#5d5f6b'] }
+    ];
+    var shapes = [], W = 0, H = 0;
+    var ptr = null, activity = 0, raf = null, onScreen = true;
+    var idle = { entries: [], nextAt: 0, lastHoverAt: 0 };
+    function rnd(a, b){ return Math.random() * (b - a) + a; }
+    function pick(list){ return list[Math.floor(Math.random() * list.length)]; }
+    function clamp01(t){ return Math.min(1, Math.max(0, t)); }
+    function smooth(t){ t = clamp01(t); return t * t * (3 - 2 * t); }
+
+    function makeShape(x, y){
+      var type = pick(['circle', 'pill', 'star', 'star']);
+      var s = { x: x, y: y, type: type, color: pick(PALETTE), angle: rnd(0, Math.PI * 2), scale: 0.22, maxScale: rnd(1, 1.8), hovered: false };
+      if (type === 'star') { s.points = Math.floor(rnd(4, 10)); s.inner = rnd(0.1, 0.5); }
+      return s;
+    }
+    function buildShapes(){
+      shapes = [];
+      for (var y = GRID / 2; y < H; y += GRID) {
+        for (var x = GRID / 2; x < W; x += GRID) shapes.push(makeShape(x, y));
+      }
+    }
+    function tracePath(c, s){
+      var size = 7.5;
+      if (s.type === 'circle') {
+        c.beginPath(); c.arc(0, 0, size / 1.5, 0, Math.PI * 2); c.fill();
+      } else if (s.type === 'pill') {
+        var h = size / 1.4, w = 0.48 * h;
+        c.beginPath();
+        if (c.roundRect) c.roundRect(-w, -h, 2 * w, 2 * h, w); else c.rect(-w, -h, 2 * w, 2 * h);
+        c.fill();
+      } else {
+        var outer = size / 1.5, n = s.points * 2;
+        c.beginPath();
+        for (var i = 0; i < n; i++) {
+          var a = (i / n) * Math.PI * 2 - Math.PI / 2;
+          var r = i % 2 === 0 ? outer : outer * s.inner;
+          if (i === 0) c.moveTo(Math.cos(a) * r, Math.sin(a) * r); else c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        c.closePath(); c.fill();
+      }
+    }
+    function colourFor(s){
+      if (s.color.type === 'solid') return s.color.color;
+      var grd = g.createRadialGradient(0, -3, 0, 0, 3, 14);
+      grd.addColorStop(0, s.color.stops[0]);
+      grd.addColorStop(1, s.color.stops[1]);
+      return grd;
+    }
+    function step(now){
+      raf = null;
+      if (!onScreen) return;
+      g.clearRect(0, 0, W, H);
+      activity *= 0.93;
+      var radius = 0.15 * Math.min(W, H);
+      var hovering = !!ptr && activity > 0.001;
+      if (hovering) idle.lastHoverAt = now;
+
+      /* Idle pulses: after a pause in movement, a few random shapes pulse in turn */
+      idle.entries = idle.entries.filter(function(e){ return now < e.start + e.dur; });
+      if (!hovering && idle.entries.length === 0 && now >= idle.nextAt && now - idle.lastHoverAt >= 800) {
+        var count = Math.min(Math.floor(rnd(1, 4)), shapes.length), start = now, dur = rnd(760, 1080), picks = [];
+        while (picks.length < count) {
+          var k = Math.floor(Math.random() * shapes.length);
+          if (picks.indexOf(k) < 0) picks.push(k);
+        }
+        picks.forEach(function(k){
+          idle.entries.push({ index: k, start: start, dur: dur + rnd(-90, 120) });
+          start += rnd(140, 260);
+        });
+        idle.nextAt = now + rnd(520, 1400);
+      }
+
+      for (var i = 0; i < shapes.length; i++) {
+        var s = shapes[i];
+        var l = 0;
+        if (hovering) {
+          var dist = Math.hypot(s.x - ptr.x, s.y - ptr.y);
+          l = smooth(1 - dist / radius) * activity;
+        }
+        if (l > 0.05) {
+          if (!s.hovered) {
+            s.hovered = true;
+            s.maxScale = rnd(1, 1.8);
+            s.angle = rnd(0, Math.PI * 2);
+            if (s.type === 'star') { s.points = Math.floor(rnd(4, 10)); s.inner = rnd(0.1, 0.5); }
+          }
+        } else {
+          s.hovered = false;
+          l = 0;
+        }
+        var p = 0;
+        for (var e = 0; e < idle.entries.length; e++) {
+          var en = idle.entries[e];
+          if (en.index === i && now >= en.start) p = Math.max(p, Math.sin(Math.PI * clamp01((now - en.start) / en.dur)));
+        }
+        var target = Math.max(0.22 + l * (s.maxScale - 0.22), 0.22 + p * (s.maxScale - 0.22));
+        s.scale += (target - s.scale) * (target > s.scale ? 0.12 : 0.08);
+        if (s.scale < 0.033) continue;
+
+        var c = Math.max(clamp01(1.8 * l), clamp01(1.1 * p));
+        g.save();
+        g.translate(s.x, s.y);
+        g.rotate(s.angle);
+        g.scale(s.scale, s.scale);
+        g.globalAlpha = 1;
+        g.fillStyle = GREY;
+        tracePath(g, s);
+        if (c > 0.01) {
+          g.globalAlpha = c;
+          g.fillStyle = colourFor(s);
+          tracePath(g, s);
+        }
+        g.restore();
+      }
+      if (!reduce) raf = requestAnimationFrame(step);
+    }
+    function sizeShapes(){
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildShapes();
+      if (reduce) step(performance.now());
+    }
+    sizeShapes();
+    window.addEventListener('resize', sizeShapes);
+    if (!reduce) {
+      /* Animate only while the first fold is on screen */
+      new IntersectionObserver(function(entries){
+        onScreen = entries[0].isIntersecting;
+        if (onScreen && !raf) raf = requestAnimationFrame(step);
+      }, { threshold: 0 }).observe(cv);
+    }
+    if (fine && !reduce) {
+      window.addEventListener('pointermove', function(e){
+        var r = cv.getBoundingClientRect();
+        var x = e.clientX - r.left, y = e.clientY - r.top;
+        if (x < 0 || y < 0 || x > r.width || y > r.height) return;
+        ptr = { x: x, y: y };
+        activity = 1;
+      }, { passive: true });
+    }
+  })();
+</script>
+<script>
+/* Magnetic arrow: the circle leans toward the mouse (off for touch and reduced motion) */
+(function(){
+  var link=document.querySelector('.explore');
+  if(!link||!matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches)return;
+  var ic=link.querySelector('.ic');
+  link.addEventListener('pointermove',function(e){
+    var r=link.getBoundingClientRect(),x=e.clientX-r.left-26,y=e.clientY-r.top-r.height/2;
+    ic.style.transform='translate('+Math.max(-10,Math.min(10,x*.2))+'px,'+y*.35+'px)';
+  });
+  link.addEventListener('pointerleave',function(){ic.style.transform='';});
+})();
+</script>
+<script>
+/* Collage: drifts slowly and loops; pauses while the visitor is using it */
+(function(){
+  var strip=document.querySelector('.collage');
+  if(!strip)return;
+  var drag=null,busy=false,pos=0;
+  strip.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'){drag={x:e.clientX,left:strip.scrollLeft};strip.setPointerCapture(e.pointerId);}busy=true;});
+  strip.addEventListener('pointermove',function(e){if(drag)strip.scrollLeft=drag.left-(e.clientX-drag.x);});
+  ['pointerup','pointercancel'].forEach(function(n){strip.addEventListener(n,function(e){drag=null;if(e.pointerType!=='mouse')busy=false;});});
+  strip.addEventListener('pointerenter',function(){busy=true;});
+  strip.addEventListener('pointerleave',function(){busy=false;});
+  strip.addEventListener('focus',function(){busy=true;});
+  strip.addEventListener('blur',function(){busy=false;});
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  /* a second copy of the set makes the loop seamless */
+  var first=strip.firstElementChild,copy;
+  [].slice.call(strip.children).forEach(function(f){var c=f.cloneNode(true);c.setAttribute('aria-hidden','true');strip.appendChild(c);copy=copy||c;});
+  (function drift(){
+    var loop=copy.offsetLeft-first.offsetLeft;
+    if(busy)pos=strip.scrollLeft;
+    else{pos+=0.5;if(loop>0&&pos>=loop)pos-=loop;strip.scrollLeft=pos;}
+    requestAnimationFrame(drift);
+  })();
+})();
+</script>
+<script>
+/* Dotted halo: dots orbit the photo, and spring away from the pointer */
+(function(){
+  var cv=document.querySelector('.halo');
+  if(!cv)return;
+  var ctx=cv.getContext('2d'),size=0,dots=[],mx=-999,my=-999,running=false;
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for(var i=0;i<260;i++){
+    /* the photo's edge is at 0.333 of the canvas width, so dots start just outside it */
+    var far=Math.pow(Math.random(),1.6);
+    dots.push({a:Math.random()*6.2832,r:0.35+far*0.13,s:(1-far)*1.9+1,v:0.0006+Math.random()*0.0012,
+      c:['#f9004d','#f9004d','#f9004d','#1f1f25','#9d85f0','#ff9f6e'][Math.floor(Math.random()*6)],ox:0,oy:0});
+  }
+  function fit(){
+    size=cv.clientWidth;
+    var d=Math.min(devicePixelRatio||1,2);
+    cv.width=cv.height=size*d;
+    ctx.setTransform(d,0,0,d,0,0);
+  }
+  function draw(){
+    ctx.clearRect(0,0,size,size);
+    dots.forEach(function(p){
+      if(!still)p.a+=p.v;
+      var x=size/2+Math.cos(p.a)*p.r*size,y=size/2+Math.sin(p.a)*p.r*size;
+      var dx=x+p.ox-mx,dy=y+p.oy-my,near=Math.hypot(dx,dy),tx=0,ty=0;
+      if(near<60&&near>0){tx=dx/near*(60-near)*0.7;ty=dy/near*(60-near)*0.7;}
+      p.ox+=(tx-p.ox)*0.12;p.oy+=(ty-p.oy)*0.12;
+      ctx.fillStyle=p.c;
+      ctx.beginPath();
+      ctx.arc(x+p.ox,y+p.oy,p.s,0,6.2832);
+      ctx.fill();
+    });
+  }
+  function frame(){if(!running)return;draw();requestAnimationFrame(frame);}
+  fit();draw();
+  addEventListener('resize',function(){fit();draw();});
+  if(still||!('IntersectionObserver' in window))return;
+  new IntersectionObserver(function(es){
+    if(es[0].isIntersecting){if(!running){running=true;requestAnimationFrame(frame);}}
+    else running=false;
+  }).observe(cv);
+  addEventListener('pointermove',function(e){
+    var r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;
+  },{passive:true});
+})();
+</script>
 </body>
-
 </html>
